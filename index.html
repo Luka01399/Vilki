@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поиск вилок в ставках | Fonbet + Parimatch</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <h1>Arb<span>Finder</span></h1>
+                <div class="beta-tag">BETA</div>
+            </div>
+            <p class="tagline">Поиск арбитражных ситуаций между букмекерами</p>
+        </header>
+
+        <main class="main-content">
+            <section class="settings-section">
+                <div class="settings-card">
+                    <h2><i class="fas fa-cog"></i> Настройки API</h2>
+                    <div class="form-group">
+                        <label for="api-key">FlashScore API ключ:</label>
+                        <div class="input-group">
+                            <input type="password" id="api-key" placeholder="Введите ваш API ключ">
+                            <button id="toggle-key-visibility" class="icon-btn">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <p class="help-text">Получите API ключ на сайте <a href="https://www.flashscore.com/api/" target="_blank">FlashScore API</a></p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Букмекерские конторы:</label>
+                        <div class="bookmakers-selector">
+                            <label class="checkbox-label active">
+                                <input type="checkbox" id="fonbet-checkbox" checked>
+                                <span class="checkmark"></span>
+                                <img src="https://cdn.betsson.com/api/files/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJmaWxlIjoiZmlsZS1GQy1QVUJMSUMvNjNlZTJjZTAtZjc0Ny00YmY4LTk1MTEtOTdmZGY5MTZmMDQ5L2ZvbmJldF9sb2dvLnN2ZyIsInN0b3JlX2lkIjpudWxsfQ.Yd6Dapw-XE47fSglJP9h2_oNJfK8XAkibKlFpC_eJCA/fonbet_logo.svg" alt="Fonbet" class="bookmaker-logo">
+                                Fonbet
+                            </label>
+                            <label class="checkbox-label active">
+                                <input type="checkbox" id="parimatch-checkbox" checked>
+                                <span class="checkmark"></span>
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Parimatch_logo.svg/2560px-Parimatch_logo.svg.png" alt="Parimatch" class="bookmaker-logo">
+                                Parimatch
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="min-profit">Минимальная прибыль (%):</label>
+                        <input type="range" id="min-profit" min="0.1" max="10" step="0.1" value="1">
+                        <div class="range-value">
+                            <span id="profit-value">1.0%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sport-filter">Вид спорта:</label>
+                        <select id="sport-filter">
+                            <option value="all">Все виды спорта</option>
+                            <option value="football">Футбол</option>
+                            <option value="tennis">Теннис</option>
+                            <option value="basketball">Баскетбол</option>
+                            <option value="hockey">Хоккей</option>
+                        </select>
+                    </div>
+                    
+                    <div class="buttons-group">
+                        <button id="fetch-data-btn" class="btn btn-primary">
+                            <i class="fas fa-sync-alt"></i> Найти вилки
+                        </button>
+                        <button id="simulate-data-btn" class="btn btn-secondary">
+                            <i class="fas fa-vial"></i> Демо-данные
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="stats-card">
+                    <h2><i class="fas fa-chart-bar"></i> Статистика</h2>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="total-forks">0</div>
+                            <div class="stat-label">Всего вилок</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="avg-profit">0%</div>
+                            <div class="stat-label">Средняя прибыль</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="last-update">-</div>
+                            <div class="stat-label">Последнее обновление</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="results-section">
+                <h2><i class="fas fa-filter"></i> Найденные вилки</h2>
+                
+                <div class="filters">
+                    <div class="filter-group">
+                        <label for="sort-by">Сортировка:</label>
+                        <select id="sort-by">
+                            <option value="profit-desc">Прибыль (по убыванию)</option>
+                            <option value="profit-asc">Прибыль (по возрастанию)</option>
+                            <option value="sport">Вид спорта</option>
+                            <option value="time">Время события</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="search">Поиск:</label>
+                        <input type="text" id="search" placeholder="Введите название события...">
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table class="forks-table">
+                        <thead>
+                            <tr>
+                                <th>Время</th>
+                                <th>Событие</th>
+                                <th>Вид спорта</th>
+                                <th>Исход</th>
+                                <th>Коэф. Fonbet</th>
+                                <th>Коэф. Parimatch</th>
+                                <th>Прибыль</th>
+                                <th>Ставки</th>
+                            </tr>
+                        </thead>
+                        <tbody id="forks-table-body">
+                            <!-- Данные будут вставляться через JavaScript -->
+                            <tr class="empty-row">
+                                <td colspan="8">
+                                    <div class="empty-state">
+                                        <i class="fas fa-search"></i>
+                                        <p>Вилки не найдены. Нажмите "Найти вилки" для начала поиска.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="loading" id="loading-indicator">
+                    <div class="spinner"></div>
+                    <p>Идет поиск вилок...</p>
+                </div>
+            </section>
+            
+            <section class="info-section">
+                <div class="info-card">
+                    <h2><i class="fas fa-info-circle"></i> Как это работает?</h2>
+                    <p>Система автоматически анализирует коэффициенты с FlashScore API от двух букмекерских контор (Fonbet и Parimatch) и находит арбитражные ситуации (вилки), когда сумма обратных коэффициентов на все возможные исходы события меньше 1.</p>
+                    
+                    <div class="steps">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h3>Получение данных</h3>
+                                <p>Система запрашивает актуальные коэффициенты через FlashScore API.</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h3>Анализ коэффициентов</h3>
+                                <p>Сравниваются коэффициенты на одни и те же события у разных букмекеров.</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h3>Расчет вилок</h3>
+                                <p>Вычисляется арбитражная прибыль для каждого найденного случая.</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h3>Отображение результатов</h3>
+                                <p>Вилки сортируются по размеру прибыли и отображаются в таблице.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Использование вилок может привести к ограничению аккаунтов у букмекеров. Используйте с осторожностью.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <footer class="footer">
+            <p>© 2023 ArbFinder. Данные предоставлены FlashScore API. Информация носит ознакомительный характер.</p>
+            <p class="footer-links">
+                <a href="#"><i class="fas fa-shield-alt"></i> Безопасность</a> |
+                <a href="#"><i class="fas fa-question-circle"></i> Помощь</a> |
+                <a href="#"><i class="fas fa-envelope"></i> Контакты</a>
+            </p>
+        </footer>
+    </div>
+
+    <script src="api-simulator.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
